@@ -1,0 +1,17 @@
+name: Build and test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check scripts and templates
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          for file in Templates/Blank.*x; do unzip -tq "$file"; done
+      - name: Build, smoke test and verify signatures
+        run: bash scripts/build.sh
