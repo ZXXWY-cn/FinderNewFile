@@ -36,6 +36,16 @@ bash scripts/install.sh
 | 新建 Python 脚本 | `.py` | 空文件，创建时不会执行 |
 | 新建 HTML 网页 | `.html` | UTF-8 网页骨架，正文为空 |
 
+### WPS Office 自动检测
+
+如果本机已安装 Mac 版 WPS Office（自动检测 `com.kingsoft.wpsoffice.mac`、`com.kingsoft.wpsoffice.mac.global` 和 `com.kingsoft.wpsoffice`），右键菜单会在原有 7 项下方额外显示一组 WPS 选项；未安装 WPS 时只显示上方 7 项：
+
+| 右键菜单（仅安装 WPS 时显示） | 扩展名 | 初始内容 |
+| --- | --- | --- |
+| 新建 WPS 文字文档 | `.docx` | 空白文档（复用 `Blank.docx`） |
+| 新建 WPS 演示文稿 | `.pptx` | 一张宽屏标题幻灯片（复用 `Blank.pptx`） |
+| 新建 WPS 表格 | `.xlsx` | 一个空白工作表（复用 `Blank.xlsx`） |
+
 Office 模板分别由 python-docx、python-pptx 和 openpyxl 生成，已随项目提供。只需把同名文件替换到 [Templates](Templates) 即可改变默认内容。使用自定义 Office 模板时，请先检查文档属性、批注和隐藏内容。
 
 ## 只构建和测试
