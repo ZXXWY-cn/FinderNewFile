@@ -13,8 +13,13 @@ int main(int argc, const char *argv[]) {
                          URLByAppendingPathComponent:@"中文 & 空格 #100% ?"];
         CHECK([NSFileManager.defaultManager createDirectoryAtURL:folder
             withIntermediateDirectories:NO attributes:nil error:NULL]);
-        CHECK(FileTypeCount >= 7);
+        CHECK(FileTypeCount >= 10);
+        NSMutableSet<NSString *> *seenKeys = [NSMutableSet set];
+        NSUInteger optionalCount = 0;
         for (NSUInteger i = 0; i < FileTypeCount; i++) {
+            CHECK(FileTypes[i].key.length > 0 && ![seenKeys containsObject:FileTypes[i].key]);
+            [seenKeys addObject:FileTypes[i].key];
+            if (FileTypes[i].requiresApp) optionalCount++;
             NSURL *request = RequestForDirectory(folder, i);
             CHECK(TypeForRequest(request) == &FileTypes[i]);
             CHECK([request.path isEqualToString:folder.path]);
@@ -29,6 +34,7 @@ int main(int argc, const char *argv[]) {
             CHECK([copy.URLByDeletingPathExtension.lastPathComponent hasSuffix:@" 2"]);
             CHECK([[NSData dataWithContentsOfURL:file] isEqual:marker]);
         }
+        CHECK(optionalCount == 3);
         NSURLComponents *bad = [NSURLComponents componentsWithURL:RequestForDirectory(folder, 0)
                                           resolvingAgainstBaseURL:NO];
         bad.query = @"unknown";
