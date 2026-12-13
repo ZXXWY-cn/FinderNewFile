@@ -1,14 +1,20 @@
 #import "Common.h"
 #import "BuildConfig.h"
 
+static NSString *const WPSApplicationIDs =
+    @"com.kingsoft.wpsoffice.mac,com.kingsoft.wpsoffice.mac.global,com.kingsoft.wpsoffice";
+
 const FileType FileTypes[] = {
-    {@"docx", @"新建 Word 文档",         @"com.microsoft.Word"},
-    {@"pptx", @"新建 PowerPoint 演示文稿", @"com.microsoft.Powerpoint"},
-    {@"xlsx", @"新建 Excel 工作簿",       @"com.microsoft.Excel"},
-    {@"txt",  @"新建 TXT 文本",          @"com.apple.TextEdit"},
-    {@"csv",  @"新建 CSV 表格",          nil},
-    {@"py",   @"新建 Python 脚本",       @"org.python.IDLE"},
-    {@"html", @"新建 HTML 网页",         @"com.apple.Safari"}
+    {@"docx",    @"docx", @"新建 Word 文档",         @"com.microsoft.Word",       NO},
+    {@"pptx",    @"pptx", @"新建 PowerPoint 演示文稿", @"com.microsoft.Powerpoint", NO},
+    {@"xlsx",    @"xlsx", @"新建 Excel 工作簿",       @"com.microsoft.Excel",      NO},
+    {@"txt",     @"txt",  @"新建 TXT 文本",          @"com.apple.TextEdit",       NO},
+    {@"csv",     @"csv",  @"新建 CSV 表格",          nil,                         NO},
+    {@"py",      @"py",   @"新建 Python 脚本",       @"org.python.IDLE",          NO},
+    {@"html",    @"html", @"新建 HTML 网页",         @"com.apple.Safari",         NO},
+    {@"wpsdocx", @"docx", @"新建 WPS 文字文档",      WPSApplicationIDs,           YES},
+    {@"wpspptx", @"pptx", @"新建 WPS 演示文稿",      WPSApplicationIDs,           YES},
+    {@"wpsxlsx", @"xlsx", @"新建 WPS 表格",          WPSApplicationIDs,           YES}
 };
 const NSUInteger FileTypeCount = sizeof(FileTypes) / sizeof(FileTypes[0]);
 
@@ -18,7 +24,7 @@ NSURL *RequestForDirectory(NSURL *directory, NSUInteger index) {
     url.scheme = RequestScheme;
     url.host = RequestID;
     url.path = directory.path;
-    url.query = FileTypes[index].extension;
+    url.query = FileTypes[index].key;
     return url.URL;
 }
 
@@ -29,7 +35,7 @@ const FileType *TypeForRequest(NSURL *request) {
         ![request.path hasPrefix:@"/"]) return NULL;
 
     for (NSUInteger i = 0; i < FileTypeCount; i++) {
-        if ([request.query isEqualToString:FileTypes[i].extension]) return &FileTypes[i];
+        if ([request.query isEqualToString:FileTypes[i].key]) return &FileTypes[i];
     }
     return NULL;
 }

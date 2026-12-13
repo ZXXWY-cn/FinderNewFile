@@ -2,9 +2,11 @@
 
 // The extension and host share the same ordered list of templates.
 typedef struct {
+    NSString *key;
     NSString *extension;
     NSString *title;
     NSString *applicationID;
+    BOOL requiresApp;
 } FileType;
 
 extern const FileType FileTypes[];

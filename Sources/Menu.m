@@ -5,6 +5,16 @@
 @interface FinderNewFileMenu : FIFinderSync
 @end
 
+static NSURL *ApplicationURLForIDs(NSWorkspace *workspace, NSString *applicationIDs) {
+    if (!applicationIDs.length) return nil;
+    for (NSString *bundleID in [applicationIDs componentsSeparatedByString:@","]) {
+        if (!bundleID.length) continue;
+        NSURL *app = [workspace URLForApplicationWithBundleIdentifier:bundleID];
+        if (app) return app;
+    }
+    return nil;
+}
+
 @implementation FinderNewFileMenu
 - (instancetype)init {
     self = [super init];
@@ -19,14 +29,19 @@
     if (kind != FIMenuKindContextualMenuForContainer) return nil;
     NSMenu *menu = [NSMenu new];
     NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
+    BOOL addedOptionalSeparator = NO;
     for (NSUInteger i = 0; i < FileTypeCount; i++) {
         FileType type = FileTypes[i];
+        NSURL *app = ApplicationURLForIDs(workspace, type.applicationID);
+        if (type.requiresApp && !app) continue;
+        if (type.requiresApp && !addedOptionalSeparator && menu.numberOfItems > 0) {
+            [menu addItem:[NSMenuItem separatorItem]];
+            addedOptionalSeparator = YES;
+        }
         NSMenuItem *item = [menu addItemWithTitle:type.title
                                            action:@selector(createFile:) keyEquivalent:@""];
         item.tag = (NSInteger)i;
         item.target = self;
-        NSURL *app = type.applicationID ?
-            [workspace URLForApplicationWithBundleIdentifier:type.applicationID] : nil;
         NSString *path = app.path ?: [NSBundle.mainBundle pathForResource:@"Blank"
                                                                    ofType:type.extension];
         if (path) {
