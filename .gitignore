@@ -1,0 +1,9 @@
+.DS_Store
+._*
+/build/
+*.xcuserstate
+xcuserdata/
+.vscode/
+.idea/
+__pycache__/
+.env
